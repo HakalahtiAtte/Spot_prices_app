@@ -503,3 +503,20 @@ body {
     .current-price-value { font-size: 3rem; }
     .sticky-price-bar { padding: 10px 16px; }
 }
+
+/* iPhone cutout, home indicator, and keyboard-safe input sizing. */
+.app {
+    padding-top: calc(32px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+}
+.sticky-price-bar {
+    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+}
+@media (max-width: 600px) {
+    .app {
+        padding-top: calc(20px + env(safe-area-inset-top, 0px));
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+    }
+    .settings-input-group input { font-size: 16px; }
+}

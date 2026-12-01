@@ -76,9 +76,16 @@ export function usePrices() {
                 setLoading(false)
             }
         }
+        const resume = () => { if (document.visibilityState === 'visible') load() }
+        document.addEventListener('visibilitychange', resume)
+        window.addEventListener('online', load)
         load()
         const interval = setInterval(load, 15 * 60 * 1000)
-        return () => clearInterval(interval)
+        return () => {
+            clearInterval(interval)
+            document.removeEventListener('visibilitychange', resume)
+            window.removeEventListener('online', load)
+        }
     }, [])
 
     return { data, loading, error, lastUpdated }

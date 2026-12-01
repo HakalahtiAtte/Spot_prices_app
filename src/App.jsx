@@ -19,7 +19,10 @@ function fmtCountdown(seconds) {
 }
 
 export default function App() {
-    const [fixedPrice, setFixedPrice] = useState(8.5)
+    const [fixedPrice, setFixedPrice] = useState(() => {
+        const saved = Number(localStorage.getItem('fixedPrice') ?? 8.5)
+        return Number.isFinite(saved) && saved >= 0 ? saved : 8.5
+    })
     const { data, loading, error, lastUpdated } = usePrices()
     const [heroVisible, setHeroVisible] = useState(true)
     const [countdown, setCountdown] = useState(null)
@@ -30,6 +33,10 @@ export default function App() {
         document.documentElement.setAttribute('data-theme', theme)
         localStorage.setItem('theme', theme)
     }, [theme])
+
+    useEffect(() => {
+        localStorage.setItem('fixedPrice', String(fixedPrice))
+    }, [fixedPrice])
 
     // Countdown to next refresh
     useEffect(() => {

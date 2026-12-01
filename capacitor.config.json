@@ -1,0 +1,10 @@
+{
+  "appId": "fi.hakalahti.spotprices",
+  "appName": "Spot-hinnat",
+  "webDir": "dist",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
