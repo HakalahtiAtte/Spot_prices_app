@@ -82,6 +82,8 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
     const [view, setView] = useState('today')
     const [intervalMode, setIntervalMode] = useState('15min')
     const [containerWidth, setContainerWidth] = useState(800)
+    const [selection, setSelection] = useState(null)
+    const gestureRef = useRef(null)
     const scrollRef = useRef(null)
     const containerRef = useRef(null)
 
@@ -192,6 +194,16 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
     }
     const chartLabel = `Hintakaavio, ${dayLabel.toLowerCase()}, ${intervalLabel}.${summary}`
 
+    const selectedIndex = selection?.view === view && selection?.intervalMode === intervalMode
+        ? chartData.findIndex(p => p.DateTime === selection.dateTime) : -1
+    const selectedPrice = prices[selectedIndex]
+    const selectedDiff = selectedPrice - fixedPrice
+    const selectedTime = selectedIndex >= 0
+        ? new Date(chartData[selectedIndex].DateTime).toLocaleDateString('fi-FI', {
+            timeZone: 'Europe/Helsinki', day: 'numeric', month: 'numeric',
+        }) + ' klo ' + fmtTime(chartData[selectedIndex].DateTime)
+        : ''
+
     const chartConfig = {
         labels,
         datasets: [
@@ -200,6 +212,8 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
                 label: 'Hinta (snt/kWh)',
                 data: prices,
                 backgroundColor: colors,
+                borderColor: prices.map((_, i) => i === selectedIndex ? c.now : 'transparent'),
+                borderWidth: prices.map((_, i) => i === selectedIndex ? 2 : 0),
                 borderRadius: 2,
                 barPercentage: 0.85,
             },
@@ -221,21 +235,17 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
         responsive: false,
         maintainAspectRatio: false,
         animation: false,
+        interaction: { mode: 'index', axis: 'x', intersect: false },
+        onClick: (event, elements) => {
+            if (gestureRef.current?.dragged) return
+            const index = elements[0]?.index
+            if (index == null || !chartData[index]) return
+            setSelection({ view, intervalMode, dateTime: chartData[index].DateTime })
+        },
         plugins: {
             nowLine: { index: currentIndex, color: c.now },
             legend: { display: false },
-            tooltip: {
-                callbacks: {
-                    label: ctx => {
-                        if (ctx.datasetIndex === 0) {
-                            const diff = ctx.raw - fixedPrice
-                            const sign = diff > 0 ? '+' : diff < 0 ? '−' : ''
-                            return `${formatCents(ctx.raw)} snt (${sign}${formatCents(Math.abs(diff))} snt vs kiinteä)`
-                        }
-                        return `Kiinteä: ${formatRate(ctx.raw)} snt`
-                    }
-                }
-            }
+            tooltip: { enabled: false },
         },
         scales: {
             x: {
@@ -267,7 +277,7 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
                                 type="button"
                                 className={view === value ? 'toggle-btn active' : 'toggle-btn'}
                                 aria-pressed={view === value}
-                                onClick={() => setView(value)}
+                                onClick={() => { setView(value); setSelection(null) }}
                             >
                                 {label}
                             </button>
@@ -280,7 +290,7 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
                                 type="button"
                                 className={intervalMode === value ? 'toggle-btn active' : 'toggle-btn'}
                                 aria-pressed={intervalMode === value}
-                                onClick={() => setIntervalMode(value)}
+                                onClick={() => { setIntervalMode(value); setSelection(null) }}
                             >
                                 {label}
                             </button>
@@ -297,7 +307,25 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
                 </div>
             </div>
 
+            <div className="chart-price-detail" role="status" aria-live="polite" aria-atomic="true">
+                {selectedIndex >= 0 ? (
+                    <>
+                        <span className="chart-price-time">{selectedTime}</span>
+                        <strong>{formatCents(selectedPrice)} snt/kWh</strong>
+                        <span>{formatCents(Math.abs(selectedDiff))} snt/kWh {selectedDiff < 0 ? 'alle kiinteän' : selectedDiff > 0 ? 'yli kiinteän' : '— sama kuin kiinteä'}</span>
+                    </>
+                ) : <span>Napauta kaavion pylvästä nähdäksesi hinnan.</span>}
+            </div>
+
             <div
+                onPointerDown={event => {
+                    gestureRef.current = { x: event.clientX, y: event.clientY, dragged: false }
+                }}
+                onPointerMove={event => {
+                    const gesture = gestureRef.current
+                    if (gesture && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 8) gesture.dragged = true
+                }}
+                onPointerCancel={() => { if (gestureRef.current) gestureRef.current.dragged = true }}
                 ref={scrollRef}
                 className="chart-scroll-wrapper"
                 tabIndex={0}
