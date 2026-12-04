@@ -562,6 +562,8 @@ body {
 
 /* Selected prices stay outside the horizontally scrolling canvas. */
 .chart-price-detail {
+    scroll-margin-top: calc(80px + env(safe-area-inset-top, 0px));
+    scroll-margin-bottom: 12px;
     display: flex;
     flex-direction: column;
     justify-content: center;

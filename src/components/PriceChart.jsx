@@ -86,6 +86,7 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
     const gestureRef = useRef(null)
     const scrollRef = useRef(null)
     const containerRef = useRef(null)
+    const priceDetailRef = useRef(null)
 
     const todayStr = getTodayStr()
     const tomorrowStr = getTomorrowStr()
@@ -196,6 +197,25 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
 
     const selectedIndex = selection?.view === view && selection?.intervalMode === intervalMode
         ? chartData.findIndex(p => p.DateTime === selection.dateTime) : -1
+    // Reveal the updated price after React renders it, without moving the chart sideways.
+    useEffect(() => {
+        if (selectedIndex < 0 || !selection) return
+        const detail = priceDetailRef.current
+        if (!detail) return
+        const bounds = detail.getBoundingClientRect()
+        const stickyBottom = document.querySelector('.sticky-price-bar')?.getBoundingClientRect().bottom ?? 0
+        const visibleTop = Math.max(0, stickyBottom) + 12
+        const visibleBottom = window.visualViewport
+            ? window.visualViewport.offsetTop + window.visualViewport.height
+            : window.innerHeight
+        if (bounds.top >= visibleTop && bounds.bottom <= visibleBottom) return
+        detail.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+            block: 'nearest',
+            inline: 'nearest',
+        })
+    }, [selection, selectedIndex])
+
     const selectedPrice = prices[selectedIndex]
     const selectedDiff = selectedPrice - fixedPrice
     const selectedTime = selectedIndex >= 0
@@ -307,7 +327,7 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
                 </div>
             </div>
 
-            <div className="chart-price-detail" role="status" aria-live="polite" aria-atomic="true">
+            <div ref={priceDetailRef} className="chart-price-detail" role="status" aria-live="polite" aria-atomic="true">
                 {selectedIndex >= 0 ? (
                     <>
                         <span className="chart-price-time">{selectedTime}</span>
