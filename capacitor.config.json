@@ -1,6 +1,6 @@
 {
   "appId": "fi.hakalahti.spotprices",
-  "appName": "Spot-hinnat",
+  "appName": "Nättiä Sähkö",
   "webDir": "dist",
   "plugins": {
     "CapacitorHttp": {

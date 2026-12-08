@@ -1,4 +1,4 @@
-# Install Spot-hinnat on your iPhone
+# Install Nättiä Sähkö on your iPhone
 
 This is your React tracker packaged as an iOS app with Capacitor. The interface is bundled in the app; fetching prices requires an internet connection. Supports iOS 15 or later.
 
