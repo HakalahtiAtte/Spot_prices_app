@@ -101,7 +101,7 @@ export default function App() {
 
     useEffect(() => {
         if (currentCents !== null) {
-            document.title = `${formatCents(currentCents)} snt — Sähkön hinnat`
+            document.title = `${formatCents(currentCents)} snt — Nättiä Sähkö`
         }
     }, [currentCents])
 
@@ -125,7 +125,7 @@ export default function App() {
 
             <header className="app-header">
                 <div>
-                    <h1>Sähkön spot-hinnat</h1>
+                    <h1>Nättiä Sähkö</h1>
                     <p className="app-subtitle">Suomi · sis. ALV 25,5 %</p>
                 </div>
                 <div className="header-right">

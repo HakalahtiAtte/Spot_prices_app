@@ -1,4 +1,6 @@
-# Sähkön spot-hinnat
+# Nättiä Sähkö
+
+Part of the Nättiä demo collection (nattia.fi).
 
 Real-time Finnish electricity spot prices with VAT, updated every 15 minutes. Compare against your fixed contract price and find the cheapest hours of the day.
 
