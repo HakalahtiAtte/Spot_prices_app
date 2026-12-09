@@ -372,8 +372,10 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
                 )}
             </div>
 
+            {/* Tables ignore height: 1px, so the hiding goes on a wrapper; otherwise the full table stretches the page */}
             {chartData.length > 0 && (
-                <table className="visually-hidden">
+                <div className="visually-hidden">
+                <table>
                     <caption>Hinnat, {dayLabel.toLowerCase()}, {intervalLabel}</caption>
                     <thead>
                         <tr><th scope="col">Aika</th><th scope="col">Hinta snt/kWh</th></tr>
@@ -387,6 +389,7 @@ export default function PriceChart({ data, fixedPrice, theme, nowMs }) {
                         ))}
                     </tbody>
                 </table>
+                </div>
             )}
 
             <div className="chart-legend">
